@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عرشیا و جنگل سیب‌ها</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,sans-serif;
+ background:linear-gradient(160deg,#b8f5d0,#d8f1ff,#fff0b8);
+ color:#31523b;text-align:center
+}
+header{
+ padding:22px 10px;background:#49b96d;color:white;
+ border-radius:0 0 30px 30px;box-shadow:0 5px 12px #0002
+}
+h1{font-size:27px;margin:5px}
+main{max-width:850px;margin:auto;padding:15px}
+.panel{
+ background:#ffffffdd;border-radius:24px;
+ padding:18px;margin:15px 0;box-shadow:0 5px 15px #0002
+}
+#forest{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;padding:15px 0}
+.basket{
+ width:135px;min-height:145px;border:3px solid #d59a50;
+ border-radius:18px;background:linear-gradient(#fff4d8,#f5d4a0);
+ cursor:pointer;padding:10px;box-shadow:0 5px 0 #c18b48
+}
+.basket:active{transform:scale(.94)}
+.basket .emoji{font-size:48px}
+.fruits{font-size:29px;min-height:38px;line-height:1.5}
+.basket small{display:block;color:#80552b;margin-top:5px}
+button{
+ border:0;border-radius:14px;padding:13px 22px;
+ font-size:17px;font-weight:bold;cursor:pointer;margin:7px;
+ background:#ffb52e;color:#583500;box-shadow:0 4px 0 #d58a14
+}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.5}
+#questionBox{display:none}
+#feedback{font-weight:bold;font-size:19px;min-height:32px}
+#next{display:none;background:#56bb73;color:white}
+input{
+ width:130px;padding:12px;font-size:20px;
+ border:2px solid #80c99b;border-radius:12px;text-align:center
+}
+#progress{background:#e4f5df;border-radius:20px;padding:10px;font-weight:bold}
+#message{font-size:18px;line-height:1.9}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🍎 عرشیا و جنگل سیب‌ها 🌳</h1>
+<p>ماجراجویی شیرین در دنیای گروه‌های مساوی</p>
+</header>
+
+<main>
+<div class="panel">
+ <div id="progress">مرحله ۱ از ۴</div>
+ <h2 id="mission">🧺 سبدها را با سیب پر کن!</h2>
+ <p id="instruction">در هر سبد دقیقاً ۲ سیب قرار بده.</p>
+ <div id="forest"></div>
+ <p id="message">عرشیا منتظر کمک توست! 🍏</p>
+</div>
+
+<div class="panel" id="questionBox">
+ <h2>🧠 حالا فکر کن!</h2>
+ <p id="question"></p>
+ <input id="answer" type="number" placeholder="جواب">
+ <br>
+ <button onclick="checkAnswer()">بررسی پاسخ</button>
+ <div id="feedback"></div>
+ <button id="next" onclick="nextQuestion()">سؤال بعدی ←</button>
+</div>
+</main>
+
+<script>
+const stages=[2,3,4,5];
+let stage=0,baskets=[],questionIndex=0,questions=[];
+
+function fa(num){
+ return String(num).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+function startStage(){
+ const count=stages[stage];
+ baskets=Array(count).fill(0);
+ questionIndex=0;
+
+ document.getElementById("progress").innerText=
+ `مرحله ${fa(stage+1)} از ۴ | ${fa(count)} سبد`;
+
+ document.getElementById("mission").innerText=
+ `🍎 مرحله ${fa(count)} سبدی`;
+
+ document.getElementById("instruction").innerText=
+ `در هر سبد دقیقاً ${fa(2)} سیب قرار بده. روی سبدها کلیک کن.`;
+
+ document.getElementById("questionBox").style.display="none";
+ document.getElementById("message").innerText=
+ "برای پر کردن سبدها روی آن‌ها کلیک کن.";
+
+ renderBaskets();
+}
+
+function renderBaskets(){
+ const forest=document.getElementById("forest");
+ forest.innerHTML="";
+
+ baskets.forEach((amount,index)=>{
+  const div=document.createElement("div");
+  div.className="basket";
+  div.innerHTML=`
+   <div class="emoji">🧺</div>
+   <div class="fruits">${"🍎".repeat(amount)}</div>
+   <small>سبد شماره ${fa(index+1)}</small>
+   <small>${fa(amount)} از ${fa(2)} سیب</small>
+  `;
+  div.onclick=()=>addFruit(index);
+  forest.appendChild(div);
+ });
+}
+
+function addFruit(index){
+ if(baskets[index]>=2)return;
+ baskets[index]++;
+ renderBaskets();
+
+ if(baskets.every(x=>x===2)){
+  document.getElementById("message").innerText=
+  "🎉 آفرین! همه سبدها پر شدند!";
+  setTimeout(showQuestions,500);
+ }
+}
+
+function showQuestions(){
+ const n=stages[stage];
+ const total=n*2;
+
+ questions=[
+  {q:"چند سبد را پر کردی؟",a:n},
+  {q:"در هر سبد چند سیب وجود دارد؟",a:2},
+  {q:"روی هم چند سیب داریم؟",a:total},
+  {q:`جمع تکراری سیب‌ها چیست؟ (${Array(n).fill(0).map(()=>fa(2)).join(" + ")})`,a:total},
+  {q:`حاصل ضرب ${fa(n)} × ${fa(2)} چند می‌شود؟`,a:total}
+ ];
+
+ document.getElementById("questionBox").style.display="block";
+ document.getElementById("questionBox").scrollIntoView({behavior:"smooth"});
+ showQuestion();
+}
+
+function showQuestion(){
+ document.getElementById("question").innerText=
+ questions[questionIndex].q;
+ document.getElementById("answer").value="";
+ document.getElementById("feedback").innerText="";
+ document.getElementById("next").style.display="none";
+ document.getElementById("answer").disabled=false;
+}
+
+function checkAnswer(){
+ const input=document.getElementById("answer");
+ const feedback=document.getElementById("feedback");
+ const correct=questions[questionIndex].a;
+
+ if(input.value.trim()===""){
+  feedback.innerText="اول جوابت را وارد کن!";
+  return;
+ }
+
+ if(Number(input.value)===correct){
+  feedback.innerText="🌟 آفرین! پاسخ درست است.";
+  feedback.style.color="#19964a";
+  input.disabled=true;
+  document.getElementById("next").style.display="inline-block";
+ }else{
+  feedback.innerText="دوباره فکر کن! تو می‌توانی. 💪";
+  feedback.style.color="#d45a38";
+ }
+}
+
+function nextQuestion(){
+ questionIndex++;
+ if(questionIndex<questions.length){
+  showQuestion();
+ }else{
+  document.getElementById("questionBox").style.display="none";
+  if(stage<3){
+   document.getElementById("message").innerText=
+   "🏆 عالی بود! آماده مرحله بعدی هستی؟";
+   document.getElementById("mission").innerText="مرحله با موفقیت تمام شد!";
+   document.getElementById("instruction").innerText=
+   "حالا با تعداد بیشتری سبد بازی کن.";
+
+   const btn=document.createElement("button");
+   btn.id="stageButton";
+   btn.innerText="شروع مرحله بعدی 🚀";
+   btn.onclick=()=>{
+    btn.remove();
+    stage++;
+    startStage();
+   };
+   document.querySelector("main").appendChild(btn);
+  }else{
+   document.getElementById("mission").innerText=
+   "🏆 قهرمان جنگل سیب‌ها!";
+   document.getElementById("message").innerText=
+   "تبریک! تو با گروه‌های مساوی مفهوم ضرب را یاد گرفتی. 🍎";
+   document.getElementById("instruction").innerText=
+   "تمام مراحل را با موفقیت گذراندی!";
+  }
+ }
+}
+
+startStage();
+</script>
+</body>
+</html>
